@@ -140,17 +140,19 @@ src/
 
 ## Roles & Permissions
 
-|                       | Super Admin         | Admin         | User     |
-|-----------------------|---------------------|---------------|----------|
-| Access `/admin`       | Yes                 | Yes           | No       |
-| Access `/dashboard`   | Yes                 | Yes           | Yes      |
-| See all organizations | Yes                 | Own only      | Own only |
-| See all users         | Yes                 | Own org only  | —        |
-| See super admin users | Yes                 | No            | —        |
-| Edit super admin      | Self only           | No            | —        |
-| Delete super admin    | No                  | No            | —        |
-| Impersonate           | Yes (any non-super) | Own org users | No       |
-| Create users          | Yes                 | Yes (own org) | No       |
+|                       | Super Admin         | Admin                       | User     |
+|-----------------------|---------------------|-----------------------------|----------|
+| Access `/admin`       | Yes                 | Yes                         | No       |
+| Access `/dashboard`   | Yes                 | Yes                         | Yes      |
+| See all organizations | Yes                 | Own only                    | No       |
+| See all users         | Yes                 | Own org only                | —        |
+| See super admin users | Yes                 | No                          | —        |
+| Edit super admin      | Self only           | No                          | —        |
+| Delete super admin    | No                  | No                          | —        |
+| Impersonate           | Yes (any non-super) | Own org users, never admins | No       |
+| Create users          | Yes                 | Yes (own org)               | No       |
+
+Impersonation is decided on the server by `ImpersonationVoter` (attribute `CAN_IMPERSONATE`), the same check that shows the button; nobody impersonates themselves. Every CRUD controller under `Crud/Admin/` declares its role with `#[IsGranted]` on the class, because EasyAdmin also serves it under `/dashboard`.
 
 The super admin:
 - Has access to everything without belonging to any organization
@@ -388,7 +390,9 @@ The user's language preference is saved automatically when they switch languages
 ## Tests and static analysis
 
 ```bash
-./vendor/bin/phpunit
+# The integration tests use DATABASE_URL from the environment, with `_test` appended to the database name
+php bin/console doctrine:database:create --env=test --if-not-exists
+DATABASE_URL="mysql://…/dashboard_skeleton?serverVersion=8.0.32" ./vendor/bin/phpunit
 
 # PHPStan reads the compiled container, so warm it up first
 php bin/console cache:warmup --env=dev
@@ -396,7 +400,7 @@ php bin/console cache:warmup --env=dev
 ```
 
 PHPStan runs at level 8 over `src/` and `tests/`. Both commands run on every push
-and pull request through `.github/workflows/ci.yml`.
+and pull request through `.github/workflows/ci.yml`, which starts a MySQL 8.0 service for the integration tests.
 
 ## Stack
 

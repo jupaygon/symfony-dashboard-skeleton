@@ -35,7 +35,8 @@ security:
                 lifetime: 604800
                 token_provider:
                     doctrine: true
-            switch_user: { role: ROLE_ADMIN, parameter: _switch_user }
+            # Not a role: Symfony hands the target user to App\Infrastructure\Security\ImpersonationVoter.
+            switch_user: { role: CAN_IMPERSONATE, parameter: _switch_user }
 
     access_control:
         - { path: ^/$, roles: PUBLIC_ACCESS }

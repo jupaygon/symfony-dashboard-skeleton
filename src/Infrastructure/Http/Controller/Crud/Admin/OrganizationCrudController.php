@@ -24,8 +24,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /** @extends BaseCrudController<Organization> */
+#[IsGranted('ROLE_ADMIN')]
 class OrganizationCrudController extends BaseCrudController
 {
     use OrgAccessTrait;

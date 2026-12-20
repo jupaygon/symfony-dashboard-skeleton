@@ -9,6 +9,7 @@ use App\Domain\Model\Organization;
 use App\Domain\Model\User;
 use App\Infrastructure\Http\Controller\Crud\BaseCrudController;
 use App\Infrastructure\Http\Controller\Trait\OrgAccessTrait;
+use App\Infrastructure\Security\ImpersonationVoter;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -31,9 +32,11 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Uid\Uuid;
 
 /** @extends BaseCrudController<User> */
+#[IsGranted('ROLE_ADMIN')]
 class UserCrudController extends BaseCrudController
 {
     use OrgAccessTrait;
@@ -64,10 +67,7 @@ class UserCrudController extends BaseCrudController
                 $target = in_array('ROLE_ADMIN', $user->getRoles(), true) ? '/admin' : '/dashboard';
                 return $target . '?_switch_user=' . $user->getEmail();
             })
-            ->displayIf(function (User $user): bool {
-                return !$user->isSuperAdmin()
-                    && $user !== $this->getUser();
-            });
+            ->displayIf(fn (User $user): bool => $this->isGranted(ImpersonationVoter::CAN_IMPERSONATE, $user));
 
         $actions = parent::configureActions($actions);
 
